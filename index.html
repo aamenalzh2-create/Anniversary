@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>شجرة Anniversary النهائية</title>
+<style>
+  body {
+    margin:0;
+    font-family: sans-serif;
+    background: #e0f7fa;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+    height:100vh;
+    overflow:hidden;
+  }
+  h1 {
+    margin: 10px 0;
+  }
+  .tree-container {
+    position: relative;
+    width: 300px;
+    height: 400px;
+  }
+  .trunk {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 40px;
+    height: 200px;
+    background-color: #8d6e63;
+    border-radius: 20px;
+    transform: translateX(-50%);
+  }
+  .leaf {
+    position: absolute;
+    border-radius: 50%;
+    transition: transform 0.5s, background-color 0.5s;
+    cursor: pointer;
+  }
+  .tooltip {
+    position: absolute;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid #ccc;
+    padding: 5px 10px;
+    border-radius: 5px;
+    display: none;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  @keyframes sway {
+    0% { transform: translateX(0) rotate(0deg);}
+    50% { transform: translateX(5px) rotate(5deg);}
+    100% { transform: translateX(0) rotate(0deg);}
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity:1;}
+    100% { transform: translateY(500px) rotate(360deg); opacity:0;}
+  }
+</style>
+</head>
+<body>
+
+<h1>شجرة Anniversary</h1>
+<div class="tree-container" id="treeContainer">
+  <div class="trunk"></div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const totalDays = 62;
+const startDate = new Date("2025-07-05T16:30");
+const today = new Date();
+const tooltip = document.getElementById("tooltip");
+
+// حساب اليوم الحالي بالنسبة لبداية الفترة
+let diffTime = today - startDate;
+let diffDays = Math.floor(diffTime / (1000*60*60*24)) + 1;
+if(diffDays > totalDays) diffDays = totalDays;
+
+// رسائل لكل يوم
+const messages = Array.from({length: totalDays}, (_, i) => `اليوم ${i+1}: ذكرى جميلة 🌸`);
+
+const treeContainer = document.getElementById("treeContainer");
+
+// إنشاء أوراق
+for(let i=1; i<=totalDays; i++){
+  const leaf = document.createElement("div");
+  leaf.classList.add("leaf");
+
+  // حجم الورقة تدريجي حسب اليوم
+  const size = 10 + i*0.4; // من 10px لغاية حوالي 35px
+  leaf.style.width = size + "px";
+  leaf.style.height = size + "px";
+
+  // موضع الورقة عشوائي فوق الجذع
+  const bottomPos = 100 + Math.random()*180;
+  const leftPos = 50 + (Math.random()-0.5)*200;
+  leaf.style.bottom = bottomPos + "px";
+  leaf.style.left = leftPos + "px";
+
+  if(i <= diffDays){
+    // ألوان حسب المرحلة
+    if(i <= 20) leaf.style.backgroundColor = `hsl(${i*10}, 70%, 50%)`;
+    else if(i <= 42) leaf.style.backgroundColor = `hsl(${i*6}, 80%, 50%)`;
+    else leaf.style.backgroundColor = `hsl(${i*3}, 90%, 50%)`;
+
+    leaf.style.transform = `scale(1)`;
+    leaf.style.animation = `sway ${2 + Math.random()*2}s infinite ease-in-out`;
+  } else {
+    leaf.style.transform = `scale(0.5)`;
+  }
+
+  // الرسائل عند التحويم
+  leaf.addEventListener('mouseenter', () => {
+    tooltip.style.display = 'block';
+    tooltip.textContent = messages[i-1];
+    const rect = leaf.getBoundingClientRect();
+    tooltip.style.left = rect.left + window.scrollX + "px";
+    tooltip.style.top = rect.top + window.scrollY - 30 + "px";
+  });
+  leaf.addEventListener('mouseleave', () => {
+    tooltip.style.display = 'none';
+  });
+
+  treeContainer.appendChild(leaf);
+}
+
+// أوراق تسقط في الخلفية
+for(let j=0;j<20;j++){
+  const leafFall = document.createElement("div");
+  leafFall.classList.add("leaf");
+  const sizeFall = 10 + Math.random()*20;
+  leafFall.style.width = sizeFall + "px";
+  leafFall.style.height = sizeFall + "px";
+  leafFall.style.backgroundColor = `hsl(${Math.random()*360}, 70%, 60%)`;
+  leafFall.style.left = Math.random()*window.innerWidth + "px";
+  leafFall.style.bottom = Math.random()*window.innerHeight + "px";
+  leafFall.style.opacity = 0.8;
+  leafFall.style.animation = `fall ${5 + Math.random()*5}s linear infinite`;
+  document.body.appendChild(leafFall);
+}
+</script>
+
+</body>
+</html>
